@@ -2,6 +2,7 @@ package com.dao.impl;
 
 import com.dao.AdminDAO;
 import com.dto.CourseDto;
+import com.dto.LearnerDto;
 import com.repository.AdminRepository;
 
 import java.util.List;
@@ -12,5 +13,10 @@ public class AdminDAOImpl implements AdminDAO {
     @Override
     public List<CourseDto> getCoursesInfo() {
         return adminRepository.getCourseInfo();
+    }
+
+    @Override
+    public List<LearnerDto> getLearnersInfo() {
+        return adminRepository.getLearnersInfo();
     }
 }

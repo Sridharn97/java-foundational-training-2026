@@ -3,6 +3,7 @@ package com.controller;
 import com.dao.AuthDAO;
 import com.dao.impl.AuthDAOImpl;
 import com.dto.CourseDto;
+import com.dto.LearnerDto;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
 import com.model.Contact;
@@ -54,8 +55,13 @@ public class AuthController {
                                    for(CourseDto l:lst){
                                        IO.println(l);
                                    }
-
                                    break;
+                             }
+                             case 3->{
+                                 List<LearnerDto> list =  adminController.getLearnerInfo();
+                                 for(LearnerDto lst:list){
+                                     IO.println(lst);
+                                 }
                              }
 
                          }

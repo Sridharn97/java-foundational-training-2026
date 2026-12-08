@@ -3,6 +3,7 @@ package com.controller;
 import com.dao.AdminDAO;
 import com.dao.impl.AdminDAOImpl;
 import com.dto.CourseDto;
+import com.dto.LearnerDto;
 
 import java.util.List;
 import java.util.Scanner;
@@ -27,5 +28,9 @@ public class AdminController {
     public List<CourseDto> getCoursesInfo(){
               return adminDAO.getCoursesInfo();
     }
+    public List<LearnerDto> getLearnerInfo(){
+               return adminDAO.getLearnersInfo();
+    }
+
 
 }
