@@ -2,17 +2,22 @@ package com.controller;
 
 import com.dao.AuthDAO;
 import com.dao.impl.AuthDAOImpl;
+import com.dto.CourseDto;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
 import com.model.Contact;
+import com.model.Course;
 import com.model.Learner;
 import com.model.User;
 
+import java.lang.classfile.instruction.SwitchCase;
+import java.util.List;
 import java.util.Scanner;
 
 public class AuthController {
     AuthDAO authDao=new AuthDAOImpl();
     Scanner sc=new Scanner(System.in);
+    AdminController adminController=new AdminController();
     public void displayMenu(){
         IO.println("---------------------------");
         IO.println("1 to Login");
@@ -28,7 +33,37 @@ public class AuthController {
         try{
             Role role=authDao.login(username,password);
             IO.println("Welcome: "+username);
-            IO.println("Menu of "+role+"will be displayed");
+//            IO.println("Menu of "+role+"will be displayed");
+             switch (role){
+                 case Role.LEARNER -> {}
+                 case Role.INSTRUCTOR -> {}
+                 case Role.ADMIN -> {
+                     while(true){
+                         adminController.displayMenu();
+                         int input=sc.nextInt();
+                         if(input==0){
+                             break;
+                         }
+                         switch (input){
+                             case 1->{
+                                 adminController.instructorSignUp();
+                                 break;
+                             }
+                             case 2->{
+                                   List<CourseDto> lst=adminController.getCoursesInfo();
+                                   for(CourseDto l:lst){
+                                       IO.println(l);
+                                   }
+
+                                   break;
+                             }
+
+                         }
+                     }
+                 }
+
+
+             }
 
         } catch (InvalidCredentialsException e) {
             IO.println(e.getMessage());

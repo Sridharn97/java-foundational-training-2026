@@ -9,7 +9,7 @@ import com.exception.InvalidCredentialsException;
 import java.util.Scanner;
 
 public class LMSApp {
-    void main(){
+   void main(){
         Scanner sc=new Scanner(System.in);
         AuthController authController=new AuthController();
         while(true){
