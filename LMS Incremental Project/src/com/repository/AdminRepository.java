@@ -1,7 +1,9 @@
 package com.repository;
 
 import com.dto.CourseDto;
+import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.model.Instructor;
 import com.utility.DBConnection;
 
 import java.sql.Connection;
@@ -81,6 +83,44 @@ public class AdminRepository {
         return list;
 
     }
+    public List<InstructorDto> getInstructorInfo(){
+        List<InstructorDto> list=new ArrayList<>();
 
+        try(Connection con = DBConnection.dbConnect()){
+            String sql= """
+                    select i.id as id,
+                    i.name as name,
+                    i.salary as salary,
+                    u.username as username,
+                    c.primary_contact as contact,
+                    c.main_email as email,
+                    coalesce(a.city , 'Not Provided') as city
+                    from instructor i
+                    LEFT JOIN user u ON i.user_id = u.id
+                    LEFT JOIN contact c ON i.contact_id = c.id
+                    LEFT JOIN address a ON i.address_id = a.id;
+                    """;
+            PreparedStatement stmt = con.prepareCall(sql);
+            ResultSet rst =  stmt.executeQuery();
+            while(rst.next()){
+                InstructorDto dto = new InstructorDto(
+                        rst.getInt("id"),
+                        rst.getString("name"),
+                        rst.getString("username"),
+                        rst.getString("contact"),
+                        rst.getString("email"),
+                        rst.getDouble("salary"),
+                        rst.getString("city")
+                );
+                list.add(dto);
+            }
+        }
+        catch(SQLException e){
+            System.out.println("Operation denied");
+            e.printStackTrace();
+
+        }
+        return list;
+    }
 
 }

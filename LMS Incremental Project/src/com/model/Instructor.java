@@ -20,7 +20,7 @@ public class Instructor {
         this.salary = salary;
     }
 
-    public Address getAddress() {
+       public Address getAddress() {
         return address;
     }
 

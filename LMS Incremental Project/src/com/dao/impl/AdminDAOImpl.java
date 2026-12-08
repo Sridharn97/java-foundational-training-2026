@@ -2,6 +2,7 @@ package com.dao.impl;
 
 import com.dao.AdminDAO;
 import com.dto.CourseDto;
+import com.dto.InstructorDto;
 import com.dto.LearnerDto;
 import com.repository.AdminRepository;
 
@@ -19,4 +20,8 @@ public class AdminDAOImpl implements AdminDAO {
     public List<LearnerDto> getLearnersInfo() {
         return adminRepository.getLearnersInfo();
     }
+    public List<InstructorDto> getInstructorsInfo(){
+        return adminRepository.getInstructorInfo();
+    }
+
 }
