@@ -72,6 +72,11 @@ public class AuthController {
                                  }
                                  break;
                              }
+                             case 5->{
+                                 List<CourseDto> list = adminController.getCourseInfoByDepartment();
+                                 list.forEach(System.out :: println);
+                             }
+
 
                          }
                      }

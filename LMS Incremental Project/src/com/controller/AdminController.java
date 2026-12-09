@@ -24,6 +24,7 @@ public class AdminController {
         IO.println("2 to view course info");
         IO.println("3 to view learner info");
         IO.println("4 to view instructor info");
+        IO.println("4 to view Course info by department");
         IO.println("0 to Exit");
         IO.println("---------------------------");
     }
@@ -47,7 +48,6 @@ public class AdminController {
         String state = sc.nextLine();
         IO.println("Enter Instructor pincode: ");
         String pincode = sc.nextLine();
-
         User user = new User(username,password, Role.INSTRUCTOR,true);
         Contact contact = new Contact();
         contact.setprimaryContact(phone);
@@ -74,6 +74,7 @@ public class AdminController {
     public List<InstructorDto> getInstructorInfo(){
                 return adminDAO.getInstructorsInfo();
     }
+    public List<CourseDto> getCourseInfoByDepartment(){return adminDAO.getCoursesInfoByDepartment();}
 
 
 
