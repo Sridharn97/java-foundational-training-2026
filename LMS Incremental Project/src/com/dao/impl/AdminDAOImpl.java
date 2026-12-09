@@ -6,7 +6,9 @@ import com.dto.InstructorDto;
 import com.dto.LearnerDto;
 import com.model.Instructor;
 import com.repository.AdminRepository;
+import com.utility.CourseSortUtility;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
@@ -21,8 +23,6 @@ public class AdminDAOImpl implements AdminDAO {
             IO.println("Problem in signing up, contact admin");
         }
     }
-
-
     @Override
     public List<CourseDto> getCoursesInfo() {
         return adminRepository.getCourseInfo();
@@ -37,15 +37,8 @@ public class AdminDAOImpl implements AdminDAO {
         return adminRepository.getInstructorInfo();
     }
 
-    @Override
-//    public List<CourseDto> getCoursesInfoByDepartment() {
-//        return List.of();
-//    }
-
     public List<CourseDto> getCoursesInfoByDepartment() {
-        List<CourseDto> list = adminRepository.getCourseInfo(); // this comes from DB
-        // I want to show only department names from this list using stream's map op
-
+        List<CourseDto> list = adminRepository.getCourseInfo();
         List<String> listDept =
                 list.stream()    // convert List to stream
                         .map(c-> c.departmentName())
@@ -68,4 +61,44 @@ public class AdminDAOImpl implements AdminDAO {
 
         return filteredList;
     }
+    public List<CourseDto> getCoursesInfoBySorting(){
+        List<CourseDto> list=adminRepository.getCourseInfo();
+        IO.println("1 for Sorting by fee ASC");
+        IO.println("2 for Sorting by fee DESC");
+        IO.println("3 for Sorting by natural order of Id");
+        IO.println("4. for Sorting by course name");
+        int input = sc.nextInt();
+        switch(input){
+            case 1->{
+                IO.println("Sorting in Ascending Order");
+                return list.stream()
+//                        sorted(new CourseSortUtility()).toList()
+                        .sorted((CourseDto c1,CourseDto c2)->{return (int)(c1.fee()-c2.fee());}).toList();
+
+            }
+            case 2->{
+                IO.println("Sorting in Descending Order");
+                return list.stream().sorted((CourseDto c1, CourseDto c2)->{return (int)(c2.fee()-c1.fee());}).toList();
+            }
+            case 3->{
+                IO.println("Sorting by natural order of Id");
+                return list.stream().sorted(Comparator.comparing(CourseDto::courseId)).toList();
+            }
+            case 4->{
+                IO.println("Sorting by course name");
+                return  list.stream()
+                        .sorted((CourseDto c1, CourseDto c2) -> c1.courseName().compareToIgnoreCase(c2.courseName()))
+                        .toList();
+            }
+            default ->{
+                IO.println("invalid input..");
+                return List.of();
+            }
+
+
+
+        }
+
+    }
+
 }

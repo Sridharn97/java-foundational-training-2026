@@ -13,4 +13,5 @@ public interface AdminDAO {
     List<LearnerDto> getLearnersInfo();
     List<InstructorDto> getInstructorsInfo();
     List<CourseDto> getCoursesInfoByDepartment();
+    List<CourseDto> getCoursesInfoBySorting();
 }
