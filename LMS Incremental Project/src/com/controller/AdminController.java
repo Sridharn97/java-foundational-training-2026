@@ -5,6 +5,11 @@ import com.dao.impl.AdminDAOImpl;
 import com.dto.CourseDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.enums.Role;
+import com.model.Address;
+import com.model.Contact;
+import com.model.Instructor;
+import com.model.User;
 
 import java.util.List;
 import java.util.Scanner;
@@ -24,7 +29,41 @@ public class AdminController {
     }
 
     public void instructorSignUp() {
+        IO.println("Enter Instructor name: ");
+        String name = sc.nextLine();
+        IO.println("Enter Instructor username: ");
+        String username = sc.nextLine();
+        IO.println("Enter Instructor password: ");
+        String password = sc.nextLine();
+        IO.println("Enter Instructor primary contact: ");
+        String phone = sc.nextLine();
+        IO.println("Enter Instructor main email: ");
+        String email = sc.nextLine();
+        IO.println("Enter Instructor Salary: ");
+        double salary = Double.parseDouble(sc.nextLine());
+        IO.println("Enter Instructor city: ");
+        String city = sc.nextLine();
+        IO.println("Enter Instructor state: ");
+        String state = sc.nextLine();
+        IO.println("Enter Instructor pincode: ");
+        String pincode = sc.nextLine();
 
+        User user = new User(username,password, Role.INSTRUCTOR,true);
+        Contact contact = new Contact();
+        contact.setprimaryContact(phone);
+        contact.setPrimaryemail(email);
+        Address address = new Address();
+        address.setCity(city);
+        address.setState(state);
+        address.setPincode(pincode);
+        Instructor instructor = new Instructor();
+        instructor.setName(name);
+        instructor.setUser(user);
+        instructor.setSalary(salary);
+        instructor.setContact(contact);
+        instructor.setAddress(address);
+        adminDAO.signup(instructor);
+        IO.println("Instructor onboarded successfully");
     }
     public List<CourseDto> getCoursesInfo(){
               return adminDAO.getCoursesInfo();

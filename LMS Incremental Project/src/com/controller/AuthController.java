@@ -34,8 +34,7 @@ public class AuthController {
         String password=sc.next();
         try{
             Role role=authDao.login(username,password);
-            IO.println("Welcome: "+username);
-//            IO.println("Menu of "+role+"will be displayed");
+            IO.println("Welcome: "+username+"Role:  "+role);
              switch (role){
                  case Role.LEARNER -> {}
                  case Role.INSTRUCTOR -> {}
@@ -43,6 +42,7 @@ public class AuthController {
                      while(true){
                          adminController.displayMenu();
                          int input=sc.nextInt();
+                         sc.nextLine();
                          if(input==0){
                              break;
                          }
