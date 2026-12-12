@@ -3,7 +3,7 @@ package Cricket;
 import java.util.Arrays;
 import java.util.List;
 
-public class LeagueRepository { // Data store
+public class LeagueRepository {
 
     Team t1 = new Team(1, "Mumbai Strikers");
     Team t2 = new Team(2, "Chennai Kings");
