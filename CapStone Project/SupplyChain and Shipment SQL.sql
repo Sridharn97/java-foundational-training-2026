@@ -1,40 +1,47 @@
+create database supplychain;
 USE supplychain;
 
+INSERT INTO User (id, user_name, password, role, isActive) VALUES
+(1, 'admin', 'admin123', 'ADMIN', 1),
+(2, 'staff1', 'staff123', 'HUB_STAFF', 1),
+(3, 'gill', 'gill123', 'CUSTOMER', 1),
+(4, 'head', 'head123', 'CUSTOMER', 1),
+(5, 'brook', 'brook123', 'CUSTOMER', 1);
+
 INSERT INTO Contact (Contact_id, phone, Email) VALUES
-(1, '9000000001', 'ravi@mail.com'),
-(2, '9000000002', 'meena@mail.com'),
-(4, '9000000004', 'chennai.hub@supplychain.com'),
-(5, '9000000005', 'mumbai.hub@supplychain.com'),
-(9, '9811111111', 'receiver1@mail.com'),
-(14, '9866666666', 'receiver6@mail.com');
+(1, '9000000001', 'shubman.gill@mail.com'),
+(2, '9000000002', 'travis.head@mail.com'),
+(3, '9000000003', 'harry.brook@mail.com'),
+(4, '9000000004', 'hubs@supplychain.com'),
+(5, '9000000005', 'carriers@supplychain.com');
 
 INSERT INTO Address (Address_id, Address, City, State, pincode) VALUES
-(1, '12 Anna Salai', 'Chennai', 'Tamil Nadu', '600002'),
-(2, '8 Gandhi Road', 'Coimbatore', 'Tamil Nadu', '641001'),
-(3, '21 MG Road', 'Bengaluru', 'Karnataka', '560001'),
-(4, 'Hub Road 1', 'Chennai', 'Tamil Nadu', '600001'),
-(12, '14 Ring Road', 'Hyderabad', 'Telangana', '500001');
+(1, 'Hub Road 1', 'Chennai', 'Tamil Nadu', '600001'),
+(2, 'Hub Road 2', 'Mumbai', 'Maharashtra', '400001'),
+(3, 'Hub Road 3', 'Delhi', 'Delhi', '110001'),
+(4, '12 Anna Salai', 'Chennai', 'Tamil Nadu', '600002'),
+(5, '21 MG Road', 'Bengaluru', 'Karnataka', '560001');
 
-INSERT INTO User (id, user_name, password, role, isActive) VALUES
-(1, 'admin', SHA1('admin123'), 'ADMIN', 1),
-(2, 'staff1', SHA1('staff123'), 'HUB_STAFF', 1),
-(3, 'ravi', SHA1('ravi123'), 'CUSTOMER', 1),
-(4, 'meena', SHA1('meena123'), 'CUSTOMER', 1),
-(5, 'kiran', SHA1('kiran123'), 'CUSTOMER', 1);
+INSERT INTO Customer (id, name, Address_Address_id, User_id, Contact_Contact_id) VALUES
+(1, 'Shubman Gill', 4, 3, 1),
+(2, 'Travis Head', 5, 4, 2),
+(3, 'Harry Brook', 4, 5, 3);
 
 INSERT INTO Customer (id, name, Address_Address_id, User_id, Contact_Contact_id) VALUES
 (1, 'Ravi Kumar', 1, 3, 1),
 (2, 'Meena Iyer', 2, 4, 2),
 (3, 'Kiran Rao', 3, 5, 3);
 
+
 INSERT INTO Carrier (carrier_id, carrier_name, Contact_Contact_id) VALUES
-(1, 'BlueDart Express', 7),
-(2, 'DTDC Logistics', 8);
+(1, 'CSK Express', 5),
+(2, 'MI Express', 5),
+(3, 'RCB Express', 5);
 
 INSERT INTO Hub (Hub_id, Hub_name, Contact_Contact_id, Address_Address_id) VALUES
-(1, 'Chennai Central Hub', 4, 4),
-(2, 'Mumbai Hub', 5, 5),
-(3, 'Delhi Hub', 6, 6);
+(1, 'Chennai Central Hub', 4, 1),
+(2, 'Mumbai Hub', 4, 2),
+(3, 'Delhi Hub', 4, 3);
 
 INSERT INTO Shipment_Status (status_id, status_name) VALUES
 (1, 'CREATED'),
@@ -50,31 +57,29 @@ INSERT INTO Weight (Weight_id, Weight, Charge) VALUES
 (4, 50, 500);
 
 INSERT INTO Shipment (Shipmetn_id, created_date, Expected_Date, delivered_at, Contact_Contact_id, Shipment_Status_status_id, Carrier_carrier_id) VALUES
-(1, NOW() - INTERVAL 7 DAY, NOW() - INTERVAL 3 DAY, NOW() - INTERVAL 4 DAY, 9, 4, 1),
-(2, NOW() - INTERVAL 3 DAY, NOW() + INTERVAL 2 DAY, '1900-01-01 00:00:00', 10, 2, 1),
-(3, NOW() - INTERVAL 2 DAY, NOW() + INTERVAL 1 DAY, '1900-01-01 00:00:00', 11, 3, 2),
-(4, NOW(), NOW() + INTERVAL 3 DAY, '1900-01-01 00:00:00', 12, 1, 1),
-(5, NOW() - INTERVAL 4 DAY, NOW() + INTERVAL 1 DAY, '1900-01-01 00:00:00', 13, 5, 2),
-(6, NOW() - INTERVAL 6 DAY, NOW() - INTERVAL 1 DAY, '1900-01-01 00:00:00', 14, 2, 1);
+(1, '2026-11-23', '2026-11-27', '2026-11-26', 2, 4, 1),
+(2, '2026-11-24', '2026-11-29', '2026-11-29', 3, 2, 2),
+(3, '2026-11-27', '2026-12-14', '2026-12-12', 1, 3, 3),
+(4, '2026-11-29', '2026-12-16', '2026-12-12', 3, 1, 1),
+(5, '2026-11-30', '2026-12-14', '2026-12-12', 2, 5, 2);
 
 INSERT INTO Orders (order_id, `item name`, isFragile, weight, order_date, Shipment_Shipmetn_id, Customer_id, Address_Address_id) VALUES
-(1, 'Laptop', 1, 3, NOW() - INTERVAL 7 DAY, 1, 1, 7),
-(2, 'Books', 0, 8, NOW() - INTERVAL 3 DAY, 2, 1, 8),
-(3, 'Vase', 1, 2, NOW() - INTERVAL 2 DAY, 3, 2, 9),
-(4, 'Shoes', 0, 1, NOW(), 4, 2, 10),
-(5, 'Monitor', 1, 12, NOW() - INTERVAL 4 DAY, 5, 3, 11),
-(6, 'Printer', 0, 20, NOW() - INTERVAL 6 DAY, 6, 3, 12);
+(1, 'Laptop', 1, 3, NOW() - INTERVAL 7 DAY, 1, 1, 5),
+(2, 'Books', 0, 8, NOW() - INTERVAL 6 DAY, 2, 1, 2),
+(3, 'Vase', 1, 2, NOW() - INTERVAL 2 DAY, 3, 2, 3),
+(4, 'Shoes', 0, 1, NOW(), 4, 2, 4),
+(5, 'Monitor', 1, 12, NOW() - INTERVAL 4 DAY, 5, 3, 5);
 
 INSERT INTO Scan_Event (Scan_id, event_type, Shipment_Shipmetn_id, scan_time, Hub_Hub_id) VALUES
 (1, 'PICKED_UP', 1, NOW() - INTERVAL 168 HOUR, 1),
-(2, 'ARRIVED_AT_HUB', 1, NOW() - INTERVAL 144 HOUR, 2),
-(3, 'DEPARTED_HUB', 1, NOW() - INTERVAL 120 HOUR, 2),
-(10, 'PICKED_UP', 5, NOW() - INTERVAL 96 HOUR, 1),
-(11, 'PICKED_UP', 6, NOW() - INTERVAL 144 HOUR, 1);
+(2, 'DELIVERED', 1, NOW() - INTERVAL 96 HOUR, 2),
+(3, 'PICKED_UP', 2, NOW() - INTERVAL 144 HOUR, 1),
+(4, 'OUT_FOR_DELIVERY', 3, NOW() - INTERVAL 24 HOUR, 2),
+(5, 'PICKED_UP', 5, NOW() - INTERVAL 96 HOUR, 1);
 
 INSERT INTO exception_case (case_id, reason, opened_at, resolved_at, case_status, Shipment_Shipmetn_id) VALUES
-(1, 'Wrong address', NOW() - INTERVAL 2 DAY, '1900-01-01 00:00:00', 'OPEN', 5),
-(2, 'Receiver unavailable', NOW() - INTERVAL 6 DAY, NOW() - INTERVAL 5 DAY, 'RESOLVED', 1);
+(1, 'Wrong address', '2026-11-30', '2026-11-30', 'OPEN', 5),
+(2, 'Receiver unavailable', '2026-11-24', '2026-11-25', 'RESOLVED', 1);
 
 select*from contact;
 select*from Address;
@@ -112,6 +117,7 @@ WHERE c.id IN (
     INNER JOIN exception_case ec ON ec.Shipment_Shipmetn_id = o.Shipment_Shipmetn_id
     WHERE ec.case_status = 'OPEN'
 );
+
 SELECT h.Hub_id, h.Hub_name
 FROM Hub h
 WHERE NOT EXISTS (
@@ -177,7 +183,7 @@ GROUP BY h.Hub_id, h.Hub_name, a.City;
 select* from hubactivity;
 
 DELIMITER $$
-CREATE PROCEDURE sp_login(
+CREATE PROCEDURE login(
     IN p_user_name VARCHAR(45),
     IN p_password VARCHAR(45),
     OUT p_user_id INT,
