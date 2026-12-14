@@ -182,23 +182,24 @@ LEFT JOIN Scan_Event se ON se.Hub_Hub_id = h.Hub_id
 GROUP BY h.Hub_id, h.Hub_name, a.City;
 select* from hubactivity;
 
+DROP PROCEDURE IF EXISTS login;
+
 DELIMITER $$
 CREATE PROCEDURE login(
     IN p_user_name VARCHAR(45),
     IN p_password VARCHAR(45),
-    OUT p_user_id INT,
     OUT p_role VARCHAR(45)
 )
 BEGIN
     DECLARE v_is_active TINYINT;
 
-    SELECT id, role, isActive
-    INTO p_user_id, p_role, v_is_active
+    SELECT role, isActive
+    INTO p_role, v_is_active
     FROM User
     WHERE user_name = p_user_name
-      AND password = SHA1(p_password);
+      AND password = p_password;
 
-    IF p_user_id IS NULL THEN
+    IF p_role IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid Credentials';
     END IF;
 
@@ -207,32 +208,35 @@ BEGIN
     END IF;
 END$$
 
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS login;
+
 DELIMITER $$
-CREATE PROCEDURE addcarrierr(
-    IN p_carrier_name VARCHAR(45),
-    IN p_phone VARCHAR(45),
-    IN p_email VARCHAR(45),
-    OUT p_carrier_id INT
+CREATE PROCEDURE login(
+    IN p_user_name VARCHAR(45),
+    IN p_password VARCHAR(45),
+    OUT p_role VARCHAR(45)
 )
 BEGIN
-    DECLARE v_contact_id INT;
+    DECLARE v_user_id INT;
+    DECLARE v_is_active TINYINT;
 
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-        RESIGNAL;
-    END;
+    SELECT id, role, isActive
+    INTO v_user_id, p_role, v_is_active
+    FROM User
+    WHERE user_name = p_user_name
+      AND password = SHA1(p_password);
 
-    START TRANSACTION;
+    IF v_user_id IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid Credentials';
+    END IF;
 
-    INSERT INTO Contact (phone, Email) VALUES (p_phone, p_email);
-    SET v_contact_id = LAST_INSERT_ID();
-
-    INSERT INTO Carrier (carrier_name, Contact_Contact_id) VALUES (p_carrier_name, v_contact_id);
-    SET p_carrier_id = LAST_INSERT_ID();
-
-    COMMIT;
+    IF v_is_active = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Account is deactivated. Contact admin.';
+    END IF;
 END$$
+DELIMITER ;
 
 DELIMITER $$
 CREATE PROCEDURE placeorder(
