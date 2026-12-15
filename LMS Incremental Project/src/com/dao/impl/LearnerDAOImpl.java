@@ -42,23 +42,22 @@ public class LearnerDAOImpl  implements LearnerDAO {
 
     @Override
     public EnrollCourseDTO enrollInCourse(String username, int courseId, double amountPaid, String coupon) {
-        CourseDto course = adminRepository.getCourseInfo().stream()
-                .filter(c -> c.courseId() == courseId)
-                .findFirst()
-                .orElseThrow(() -> new InvalidInputException("Course id " + courseId + " does not exist"));
+        List<CourseDto> course = adminRepository.getCourseInfo().stream()
+                .filter(c -> c.courseId() == courseId).toList();
 
-        if (amountPaid <= 0 || amountPaid > course.fee()) {
-            throw new InvalidInputException("Amount paid must be more than 0 and at most the course fee of " + course.fee());
+        if (course.isEmpty()) {
+            throw new InvalidInputException("Course id " + courseId + " does not exist");
         }
-
+        double fee = course.get(0).fee();
+        if (amountPaid <= 0 || amountPaid > fee) {
+            throw new InvalidInputException("Amount paid must be more than 0 and at most the course fee of " + fee);
+        }
         String cleanCoupon = (coupon == null || coupon.isBlank() || coupon.equalsIgnoreCase("NONE"))
-                ? null : coupon.trim();
-
-        double discount = course.fee() - amountPaid;
+                ? null : coupon;
+        double discount = fee - amountPaid;
         if (discount > 0 && cleanCoupon == null) {
-            throw new InvalidInputException("Pay the full fee of " + course.fee() + " or enter a coupon code to get a discount");
+            throw new InvalidInputException("Pay the full fee of " + fee + " or enter a coupon code to get a discount");
         }
-
         int learnerId = LearnerRepository.getLearnerIdByUsername(username);
         List<EnrollCourseDTO> list = LearnerRepository.enrollCourse(learnerId, courseId, amountPaid, cleanCoupon);
         return list.get(0);
