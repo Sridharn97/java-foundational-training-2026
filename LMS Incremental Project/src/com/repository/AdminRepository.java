@@ -1,6 +1,7 @@
 package com.repository;
 
 import com.dto.CourseDto;
+import com.dto.CourseInstructorStatDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
 import com.model.Address;
@@ -184,4 +185,27 @@ public class AdminRepository {
         return list;
     }
 
-}
+    public List<CourseInstructorStatDto> getCourseInstructorStat() {
+        List<CourseInstructorStatDto> list = new ArrayList<>();
+
+        try (Connection con = DBConnection.dbConnect()) {
+            String sql = """
+                    select i.name, count(c.id) as num_of_courses
+                    from course c
+                    JOIN instructor i ON c.instructor_id = i.id
+                    group by i.name
+                    """;
+            PreparedStatement stmt = con.prepareStatement(sql);
+            ResultSet rst = stmt.executeQuery();
+            while (rst.next()) {
+                CourseInstructorStatDto dto = new CourseInstructorStatDto(
+                        rst.getString("name"),
+                        rst.getInt("num_of_courses")
+                );
+                list.add(dto);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return list;
+    }}

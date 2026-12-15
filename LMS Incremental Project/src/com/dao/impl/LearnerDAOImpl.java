@@ -2,7 +2,10 @@ package com.dao.impl;
 
 import com.dao.LearnerDAO;
 import com.dto.CourseDto;
+import com.dto.CourseInstructorStatDto;
+import com.dto.EnrollCourseDTO;
 import com.dto.LearnerCourseDto;
+import com.exception.InvalidInputException;
 import com.repository.AdminRepository;
 import com.repository.LearnerRepository;
 
@@ -24,5 +27,40 @@ public class LearnerDAOImpl  implements LearnerDAO {
     @Override
     public List<LearnerCourseDto> viewEnrolledCourses(String username) {
         return LearnerRepository.viewenrolledCourses(username);
+    }
+
+    @Override
+    public List<CourseInstructorStatDto> viewCoursesByInstructorV2() {
+        List<CourseInstructorStatDto> list =  adminRepository.getCourseInstructorStat();
+        return list;
+    }
+
+    @Override
+    public List<CourseDto> veiwAllCourses() {
+        return adminRepository.getCourseInfo();
+    }
+
+    @Override
+    public EnrollCourseDTO enrollInCourse(String username, int courseId, double amountPaid, String coupon) {
+        CourseDto course = adminRepository.getCourseInfo().stream()
+                .filter(c -> c.courseId() == courseId)
+                .findFirst()
+                .orElseThrow(() -> new InvalidInputException("Course id " + courseId + " does not exist"));
+
+        if (amountPaid <= 0 || amountPaid > course.fee()) {
+            throw new InvalidInputException("Amount paid must be more than 0 and at most the course fee of " + course.fee());
+        }
+
+        String cleanCoupon = (coupon == null || coupon.isBlank() || coupon.equalsIgnoreCase("NONE"))
+                ? null : coupon.trim();
+
+        double discount = course.fee() - amountPaid;
+        if (discount > 0 && cleanCoupon == null) {
+            throw new InvalidInputException("Pay the full fee of " + course.fee() + " or enter a coupon code to get a discount");
+        }
+
+        int learnerId = LearnerRepository.getLearnerIdByUsername(username);
+        List<EnrollCourseDTO> list = LearnerRepository.enrollCourse(learnerId, courseId, amountPaid, cleanCoupon);
+        return list.get(0);
     }
 }
