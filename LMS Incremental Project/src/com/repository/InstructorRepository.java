@@ -1,6 +1,7 @@
 package com.repository;
 
 import com.dto.CourseDto;
+import com.exception.InvalidInputException;
 import com.utility.DBConnection;
 
 import java.sql.Connection;
@@ -42,5 +43,26 @@ public class InstructorRepository {
             throw new RuntimeException(e);
         }
         return list;
+    }
+
+    public void updateProfile(String username, String email, String contact) {
+        try (Connection con = DBConnection.dbConnect()) {
+            String sql = """
+                    update contact c
+                    JOIN instructor i ON i.contact_id = c.id
+                    JOIN user u ON i.user_id = u.id
+                    set c.main_email = ?, c.primary_contact = ?
+                    where u.username = ?""";
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setString(1, email);
+            stmt.setString(2, contact);
+            stmt.setString(3, username);
+            int rows = stmt.executeUpdate();
+            if (rows == 0) {
+                throw new InvalidInputException("No contact record found for instructor " + username);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -27,7 +27,15 @@ public class InstructorController {
                         list.forEach(System.out::println);
                     }
                 }
-                case 2 -> {}
+                case 2 -> {
+                    IO.println("Enter new email: ");
+                    String email = sc.next();
+                    IO.println("Enter new contact number: ");
+                    String contact = sc.next();
+                    instructorDAO.updateProfile(username,email,contact);
+                    IO.println("Instructor Profile Updated Successfully");
+
+                }
                 default -> {IO.println("Invalid Input");}
             }
         }

@@ -12,4 +12,9 @@ public class InstructorDAOImpl implements InstructorDAO {
     public List<CourseDto> viewMyCourses(String username) {
         return instructorRepository.viewMyCourses(username);
     }
+
+    @Override
+    public void updateProfile(String username, String email, String contact) {
+        instructorRepository.updateProfile(username,email,contact);
+    }
 }
