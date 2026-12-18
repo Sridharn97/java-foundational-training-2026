@@ -4,10 +4,11 @@ import com.dao.AdminDAO;
 import com.dto.CourseDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.dto.ReviewDTO;
 import com.model.Instructor;
 import com.repository.AdminRepository;
-import com.utility.CourseSortUtility;
 
+import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
@@ -98,5 +99,21 @@ public class AdminDAOImpl implements AdminDAO {
         }
 
     }
+
+    @Override
+    public void addCourse(String name, double fee, int instructorId, String departmentName) {
+        adminRepository.addCourse(name, fee, instructorId, departmentName);
+    }
+
+    @Override
+    public List<ReviewDTO> getReviewForProduct(int productId) {
+        return adminRepository.getReviewforProduct(productId);
+    }
+
+    @Override
+    public void deleteLearner(int learnerId) {
+        adminRepository.deleteLearner(learnerId);
+    }
+
 
 }

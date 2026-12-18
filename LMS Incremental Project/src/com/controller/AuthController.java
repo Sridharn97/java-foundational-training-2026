@@ -5,6 +5,7 @@ import com.dao.impl.AuthDAOImpl;
 import com.dto.CourseDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
+import com.dto.ReviewDTO;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
 import com.model.Contact;
@@ -85,6 +86,16 @@ public class AuthController {
                              case 6->{
                                  List<CourseDto> list = adminController.getCoursesInfoBySorting();
                                  list.forEach(System.out :: println);
+                             }
+                             case 7->{
+                                 adminController.addCourse();
+                             }
+                             case 8->{
+                                 adminController.deleteLearner();
+                             }
+                             case 9->{
+                                 List<ReviewDTO> reviews = adminController.getReviewForProduct();
+                                 reviews.forEach(System.out :: println);
                              }
 
                          }
