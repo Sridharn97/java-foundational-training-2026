@@ -1,5 +1,5 @@
 package com.enums;
 
 public enum Role {
-    CUSTOMER,HUBSTAFF,ADMIN
+    CUSTOMER,HUB_OPERATOR,DISPATCHER
 }

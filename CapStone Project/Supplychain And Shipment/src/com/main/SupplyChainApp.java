@@ -19,7 +19,7 @@ public class SupplyChainApp {
                     authController.login();
                 }
                 case 2->{
-//                    authController.signup();
+                    authController.signup();
                 }
                 default -> {}
             }
