@@ -16,6 +16,7 @@ public class AuthController {
     AuthDAO authDAO=new AuthDAOImpl();
     CustomerController customerController=new CustomerController();
     DispatcherController dispatcherController=new DispatcherController();
+    HubController hubController=new HubController();
     public void displayMenu() {
         IO.println("---------------------------");
         IO.println("1 to Login");
@@ -33,7 +34,7 @@ public class AuthController {
             IO.println("Welcome: " + username + " Role: " + role);
             switch (role) {
                 case Role.CUSTOMER -> {customerController.process(username);}
-                case Role.HUB_OPERATOR -> {}
+                case Role.HUB_OPERATOR -> {hubController.process(username);}
                 case Role.DISPATCHER -> {dispatcherController.process(username);}
 
             }

@@ -325,7 +325,10 @@ BEGIN
     END IF;
 END$$
 SHOW PROCEDURE STATUS WHERE Db = 'supplychain';
-drop procedure login;
+drop procedure placeorder;
+
+DROP PROCEDURE IF EXISTS placeorder;
+
 DELIMITER $$
 CREATE PROCEDURE placeorder(
     IN p_customer_id INT,
@@ -379,67 +382,57 @@ BEGIN
     VALUES (p_address, p_city, p_state, p_pincode);
     SET v_address_id = LAST_INSERT_ID();
 
-    INSERT INTO Shipment (created_date, Expected_Date, Contact_Contact_id, Shipment_Status_status_id)
+    -- Manually generate the next Shipmetn_id
+    SELECT COALESCE(MAX(Shipmetn_id), 0) + 1 INTO p_shipment_id
+    FROM Shipment
+    FOR UPDATE;
+
+    INSERT INTO Shipment (
+        Shipmetn_id,
+        created_date,
+        Expected_Date,
+        delivered_at,
+        Contact_Contact_id,
+        Shipment_Status_status_id
+    )
     VALUES (
+        p_shipment_id,
         NOW(),
         DATE_ADD(NOW(), INTERVAL IF(p_is_fragile = 1, 5, 3) DAY),
+        '1970-01-01 00:00:00',
         v_contact_id,
         (SELECT status_id FROM Shipment_Status WHERE status_name = 'CREATED')
     );
-    SET p_shipment_id = LAST_INSERT_ID();
 
-    INSERT INTO Orders (`item name`, isFragile, weight, order_date, Shipment_Shipmetn_id, Customer_id, Address_Address_id)
-    VALUES (p_item_name, p_is_fragile, p_weight, NOW(), p_shipment_id, p_customer_id, v_address_id);
-    SET p_order_id = LAST_INSERT_ID();
+    -- Manually generate the next order_id
+    SELECT COALESCE(MAX(order_id), 0) + 1 INTO p_order_id
+    FROM Orders
+    FOR UPDATE;
 
-    COMMIT;
-END$$
-
-DELIMITER $$
-CREATE PROCEDURE escalateoverdueshipments(INOUT p_processed_count INT)
-BEGIN
-    DECLARE v_shipment_id INT;
-    DECLARE v_done TINYINT DEFAULT 0;
-
-    DECLARE overdue_cursor CURSOR FOR
-        SELECT s.Shipmetn_id
-        FROM Shipment s
-        INNER JOIN Shipment_Status ss ON ss.status_id = s.Shipment_Status_status_id
-        WHERE s.delivered_at IS NULL
-          AND s.Expected_Date < NOW()
-          AND ss.status_name NOT IN ('DELIVERED', 'EXCEPTION');
-
-    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
-
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-        RESIGNAL;
-    END;
-
-    SET p_processed_count = COALESCE(p_processed_count, 0);
-
-    START TRANSACTION;
-
-    OPEN overdue_cursor;
-
-    read_loop: LOOP
-        FETCH overdue_cursor INTO v_shipment_id;
-
-        IF v_done = 1 THEN
-            LEAVE read_loop;
-        END IF;
-
-        INSERT INTO exception_case (reason, opened_at, case_status, Shipment_Shipmetn_id)
-        VALUES ('Overdue shipment', NOW(), 'OPEN', v_shipment_id);
-
-        SET p_processed_count = p_processed_count + 1;
-    END LOOP;
-
-    CLOSE overdue_cursor;
+    INSERT INTO Orders (
+        order_id,
+        `item name`,
+        isFragile,
+        weight,
+        order_date,
+        Shipment_Shipmetn_id,
+        Customer_id,
+        Address_Address_id
+    )
+    VALUES (
+        p_order_id,
+        p_item_name,
+        p_is_fragile,
+        p_weight,
+        NOW(),
+        p_shipment_id,
+        p_customer_id,
+        v_address_id
+    );
 
     COMMIT;
 END$$
+DELIMITER ;
 
 START TRANSACTION;
 
@@ -481,3 +474,5 @@ SELECT trigger_name, action_timing, event_manipulation, event_object_table
 FROM information_schema.triggers
 WHERE trigger_schema = 'supplychain'
 ORDER BY event_object_table, action_timing;
+
+);
