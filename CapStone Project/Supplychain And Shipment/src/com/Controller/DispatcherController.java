@@ -7,6 +7,7 @@ import com.dto.ExceptionCaseDTO;
 import com.dto.ShipmentDTO;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class DispatcherController {
@@ -14,8 +15,8 @@ public class DispatcherController {
     Scanner sc = new Scanner(System.in);
     public void displayMenu() {
         IO.println("----------DISPATCHER------------");
-        IO.println("1 to view all shipments");
-        IO.println("2 to view carriers");
+        IO.println("1 to view shipments with sorting options");
+        IO.println("2 to view shipments grouped by status");
         IO.println("3 to assign carrier to shipment");
         IO.println("4 to view overdue shipments");
         IO.println("5 to view open exceptions");
@@ -33,12 +34,15 @@ public class DispatcherController {
             }
             switch (input){
                 case 1 ->{
-                    List<ShipmentDTO> shipments = dispatcherDAO.getShipments();
+                    List<ShipmentDTO> shipments = dispatcherDAO.getShipmentsBySorting();
                     shipments.forEach(IO::println);
                 }
                 case 2->{
-                    List<CarrierDTO> list=dispatcherDAO.getCarriers();
-                    list.forEach(IO::println);
+                    Map<String, List<ShipmentDTO>> map = dispatcherDAO.getShipmentsByStatus();
+                    for (String key : map.keySet()) {
+                        IO.println("Status: " + key);
+                        map.get(key).forEach(IO::println);
+                    }
 
                 }
                 case 3->{

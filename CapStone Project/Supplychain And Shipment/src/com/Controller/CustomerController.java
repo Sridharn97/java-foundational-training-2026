@@ -10,6 +10,7 @@ import com.model.Customer;
 import com.model.Orders;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class CustomerController {
@@ -20,6 +21,8 @@ public class CustomerController {
         IO.println("1 to place order");
         IO.println("2 to view my orders");
         IO.println("3 to track shipment");
+        IO.println("4 to view my orders with sorting options");
+        IO.println("5 to view my orders grouped by status");
         IO.println("0 to Logout");
         IO.println("---------------------------");
     }
@@ -40,6 +43,21 @@ public class CustomerController {
                 }
                 case 3->{
 
+                }
+                case 4->{
+                    List<OrderDTO> orders=customerDAO.getMyOrdersBySorting(customer.getId());
+                    orders.forEach(IO::println);
+                }
+                case 5->{
+                    Map<String,List<OrderDTO>> map=customerDAO.getMyOrdersByStatus(customer.getId());
+                    if (map.isEmpty()) {
+                        IO.println("No orders yet.");
+                        return;
+                    }
+                    for (String key : map.keySet()) {
+                        IO.println("Status: " + key);
+                        map.get(key).forEach(IO::println);
+                    }
                 }
             }
         }
