@@ -50,7 +50,9 @@ public class CustomerRepository {
             ResultSet rst = stmt.executeQuery();
             rst.next();
             double charge = rst.getDouble("charge");
-
+            if (rst.wasNull()) {
+                throw new RuntimeException("Weight exceeds the maximum supported slab");
+            }
             return charge;
         } catch (SQLException e) {
             throw new RuntimeException(e.getMessage());
