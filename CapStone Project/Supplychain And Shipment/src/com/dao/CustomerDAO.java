@@ -2,6 +2,8 @@ package com.dao;
 
 import com.dto.OrderDTO;
 import com.dto.OrderResultDTO;
+import com.dto.ScanEventDTO;
+import com.dto.ShipmentDTO;
 import com.model.Customer;
 import com.model.Orders;
 
@@ -20,4 +22,8 @@ public interface CustomerDAO {
     List<OrderDTO> getMyOrdersBySorting(int id);
 
     Map<String, List<OrderDTO>> getMyOrdersByStatus(int id);
+
+    ShipmentDTO trackShipment(int shipmentid, int id);
+
+    List<ScanEventDTO> getScanHistory(int shipmentid, int id);
 }

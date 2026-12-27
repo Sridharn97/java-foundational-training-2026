@@ -4,6 +4,7 @@ import com.dao.CustomerDAO;
 import com.dao.impl.CustomerDAOImpl;
 import com.dto.OrderDTO;
 import com.dto.OrderResultDTO;
+import com.dto.ScanEventDTO;
 import com.model.Address;
 import com.model.Contact;
 import com.model.Customer;
@@ -42,7 +43,14 @@ public class CustomerController {
                     orders.forEach(IO::println);
                 }
                 case 3->{
-
+                    IO.println("Enter shipment id: ");
+                    int shipmentid=sc.nextInt();
+                    IO.println(customerDAO.trackShipment(shipmentid, customer.getId()));
+                    List<ScanEventDTO> scans=customerDAO.getScanHistory(shipmentid, customer.getId());
+                    if (scans.isEmpty()) {
+                        IO.println("No Scans For this Order");
+                    }
+                    scans.forEach(IO::println);
                 }
                 case 4->{
                     List<OrderDTO> orders=customerDAO.getMyOrdersBySorting(customer.getId());

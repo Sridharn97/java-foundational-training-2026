@@ -2,6 +2,8 @@ package com.repository;
 
 import com.dto.OrderDTO;
 import com.dto.OrderResultDTO;
+import com.dto.ScanEventDTO;
+import com.dto.ShipmentDTO;
 import com.model.Customer;
 import com.model.Orders;
 import com.utility.DBConnection;
@@ -110,6 +112,67 @@ public class CustomerRepository {
             }
         } catch (SQLException e) {
             throw new RuntimeException(e.getMessage());
+        }
+        return list;
+    }
+
+    public ShipmentDTO trackShipment(int shipmentid, int id) {
+        try (Connection con = DBConnection.dbConnect()) {
+            String sql = """
+                    select v.shipment_id, v.status_name, v.carrier_name, v.receiver_phone,
+                    v.created_at, v.expected_at, v.delivered_at, v.is_overdue
+                    from viewshipmentdetails v
+                    where v.shipment_id = ?
+                    and exists (select 1 from Orders o
+                    where o.Shipment_Shipmetn_id = v.shipment_id and o.Customer_id = ?)
+                    """;
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setInt(1, shipmentid);
+            stmt.setInt(2, id);
+            ResultSet rst = stmt.executeQuery();
+            if (!rst.next()) {
+                throw new RuntimeException("No shipment " + shipmentid + " on your account");
+            }
+            return new ShipmentDTO(
+                    rst.getInt("shipment_id"),
+                    rst.getString("status_name"),
+                    rst.getString("carrier_name"),
+                    rst.getString("receiver_phone"),
+                    rst.getObject("created_at", LocalDateTime.class),
+                    rst.getObject("expected_at", LocalDateTime.class),
+                    rst.getObject("delivered_at", LocalDateTime.class),
+                    rst.getBoolean("is_overdue")
+            );
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public List<ScanEventDTO> getScanHistory(int shipmentid, int id) {
+        List<ScanEventDTO> list = new ArrayList<>();
+        try (Connection con = DBConnection.dbConnect()) {
+            String sql = """
+                    select v.shipment_id, v.scanned_at, v.event_type, v.hub_name
+                    from viewscanhistory v
+                    where v.shipment_id = ?
+                      and exists (select 1 from Orders o
+                                  where o.Shipment_Shipmetn_id = v.shipment_id and o.Customer_id = ?)
+                    order by v.scanned_at
+                    """;
+            PreparedStatement stmt = con.prepareStatement(sql);
+            stmt.setInt(1, shipmentid);
+            stmt.setInt(2, id);
+            ResultSet rst = stmt.executeQuery();
+            while (rst.next()) {
+                list.add(new ScanEventDTO(
+                        rst.getInt("shipment_id"),
+                        rst.getObject("scanned_at", LocalDateTime.class),
+                        rst.getString("event_type"),
+                        rst.getString("hub_name")
+                ));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e.getMessage(), e);
         }
         return list;
     }

@@ -2,8 +2,10 @@ package com.Controller;
 
 import com.dao.HubDAO;
 import com.dao.impl.HubDAOImpl;
+import com.dto.ActiveShipmentsDTO;
 import com.dto.ScanEventDTO;
 import com.enums.EventType;
+import com.model.ExceptionCase;
 import com.model.ScanEvent;
 
 import java.util.List;
@@ -67,6 +69,21 @@ public class HubController {
                     int shipmentid=sc.nextInt();;
                     List<ScanEventDTO> scanevent=hubDAO.getScanHistory(shipmentid);
                     scanevent.forEach(IO::println);
+                }
+                case 3->{
+                    ExceptionCase exceptionCase = new ExceptionCase();
+                    IO.println("Enter shipment id: ");
+                    int shipmentid=sc.nextInt();
+                    sc.nextLine();
+                    exceptionCase.setShipmentId(shipmentid);
+                    IO.println("Enter reason : ");
+                    String reason=sc.nextLine();
+                    exceptionCase.setReason(reason);
+                    IO.println("Exception case opened with id " + hubDAO.raiseException(exceptionCase));
+                }
+                case 4->{
+                    List<ActiveShipmentsDTO> activeshipment= hubDAO.getActiveShipments();
+                    activeshipment.forEach(IO::println);
                 }
             }
         }

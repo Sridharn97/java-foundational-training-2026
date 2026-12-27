@@ -3,6 +3,8 @@ package com.dao.impl;
 import com.dao.CustomerDAO;
 import com.dto.OrderDTO;
 import com.dto.OrderResultDTO;
+import com.dto.ScanEventDTO;
+import com.dto.ShipmentDTO;
 import com.model.Customer;
 import com.model.Orders;
 import com.repository.CustomerRepository;
@@ -91,6 +93,16 @@ public class CustomerDAOImpl implements CustomerDAO {
         List<OrderDTO> list = customerRepository.getMyOrders(id);
         return list.stream()
                 .collect(Collectors.groupingBy(OrderDTO::status, TreeMap::new, Collectors.toList()));
+    }
+
+    @Override
+    public ShipmentDTO trackShipment(int shipmentid, int id) {
+        return customerRepository.trackShipment(shipmentid, id);
+    }
+
+    @Override
+    public List<ScanEventDTO> getScanHistory(int shipmentid, int id) {
+        return customerRepository.getScanHistory(shipmentid, id);
     }
 }
 
